@@ -9,17 +9,27 @@
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
 
   :root {
+    /* Colors */
     --bg-color: #0f172a;
     --card-bg: #1e293b;
     --card-border: #334155;
     --text-main: #f8fafc;
     --text-muted: #94a3b8;
     --accent: #38bdf8;
+
+    /* Dynamic Sizing Variables */
+    --card-w: 140px;
+    --card-h: 200px;
+    --font-sz: 110px;
+    --sep-sz: 80px;
+    --clock-gap: 20px;
   }
 
   body {
     margin: 0;
-    background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+    padding: 30px 0;
+    box-sizing: border-box;
+	background-color: #0f172a; /* fallback */
     color: var(--text-main);
     font-family: 'Inter', sans-serif;
     display: flex;
@@ -27,7 +37,18 @@
     align-items: center;
     justify-content: center;
     min-height: 100vh;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
+	transition: background-image 1s ease-in-out;
+
+  }
+  body::before {
+   content: "";
+   position: fixed;
+   inset: 0;
+   background: rgba(15, 23, 42, 0.6); /* dark overlay */
+   backdrop-filter: blur(4px);
+   z-index: -1;
   }
 
   /* TOP RIGHT CONTROLS */
@@ -75,22 +96,25 @@
     flex-direction: column;
     align-items: center;
     gap: 40px;
-    transform: scale(1.2);
+    width: 100%;
   }
 
-  .clock {
-    display: flex;
-    gap: 20px;
-    align-items: center;
-  }
+	.clock {
+	  display: flex;
+	  gap: var(--clock-gap);
+	  align-items: center;
+	  justify-content: center;
+	  width: 100%;
+	  margin: 0 auto;
+	}
 
   /* FLIP CARDS */
   .flip-card {
-    width: 140px;
-    height: 200px;
+    width: var(--card-w);
+    height: var(--card-h);
     perspective: 2000px;
     box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-    border-radius: 20px;
+    border-radius: calc(var(--card-w) * 0.15);
   }
 
   .card-inner {
@@ -111,11 +135,11 @@
     height: 100%;
     background: var(--card-bg);
     border: 1px solid var(--card-border);
-    border-radius: 20px;
+    border-radius: calc(var(--card-w) * 0.15);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 110px;
+    font-size: var(--font-sz);
     font-weight: 800;
     color: var(--text-main);
     backface-visibility: hidden;
@@ -138,13 +162,21 @@
   }
 
   .separator {
-    font-size: 80px;
+    font-size: var(--sep-sz);
     font-weight: 300;
     color: var(--text-muted);
     display: flex;
     align-items: center;
-    padding-bottom: 20px;
+    padding-bottom: 2%;
     animation: pulse 2s infinite;
+  }
+
+  .ampm-display {
+    font-size: calc(var(--font-sz) * 0.3);
+    font-weight: 600;
+    color: var(--accent);
+    margin-left: calc(var(--clock-gap) / 2);
+    width: calc(var(--card-w) * 0.4);
   }
 
   @keyframes pulse {
@@ -172,6 +204,10 @@
     align-items: center;
     gap: 10px;
   }
+  
+  .info-divider {
+    color: var(--card-border);
+  }
 
   .accent-text {
     color: var(--accent);
@@ -182,7 +218,10 @@
   .forecast {
     margin-top: 60px;
     display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 20px;
+    padding: 0 15px;
   }
 
   .forecast-card {
@@ -193,7 +232,7 @@
     border-radius: 24px;
     width: 110px;
     text-align: center;
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s;
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
     box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.3);
     display: flex;
     flex-direction: column;
@@ -201,10 +240,11 @@
   }
 
   .forecast-card:hover {
-    transform: translateY(-10px) scale(1.05);
-    background: rgba(30, 41, 59, 0.8);
-    border-color: var(--accent);
-  }
+  transform: translateY(-12px) scale(1.1);
+  background: rgba(30, 41, 59, 0.9);
+  border-color: var(--accent);
+  box-shadow: 0 20px 40px -10px rgba(0,0,0,0.6);
+}
 
   .forecast-day {
     font-size: 18px;
@@ -214,6 +254,15 @@
     letter-spacing: 2px;
     font-weight: 600;
   }
+ .active-day {
+  border-color: var(--accent);
+  background: rgba(56, 189, 248, 0.12);
+}
+  .forecast-date {
+	  font-size: 14px;
+	  color: var(--text-muted);
+	  margin-bottom: 8px;
+	}
 
   .forecast-icon {
     font-size: 40px;
@@ -227,46 +276,164 @@
     color: var(--text-main);
     margin-bottom: 5px;
   }
+  
 
   .forecast-min {
     font-size: 18px;
     color: var(--text-muted);
   }
+  .date-line {
+  font-size: 24px;
+  color: var(--text-main);
+  text-align: center;
 
-  /* Responsive Scaling */
-  @media (max-width: 1400px) {
-    .clock-wrapper { transform: scale(1); }
+  background: rgba(30, 41, 59, 0.4);
+  border: 1px solid var(--card-border);
+  padding: 15px 30px;
+  border-radius: 40px;
+  backdrop-filter: blur(12px);
+
+  display: inline-block;
+}
+
+.weather-line {
+  margin-top: 10px;
+  font-size: 22px;
+  text-align: center;
+  background: rgba(30, 41, 59, 0.4);
+  border: 1px solid var(--card-border);
+  padding: 15px 30px;
+  border-radius: 40px;
+  backdrop-filter: blur(12px);
+  display: inline-block;
+}
+
+.rain::before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: url('https://i.imgur.com/NM6vG.gif');
+  opacity: 0.2;
+}
+
+.snow::before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: url('https://i.imgur.com/5ZQZ5.gif');
+  opacity: 0.2;
+}
+
+  /* === RESPONSIVE MEDIA QUERIES === */
+  
+  /* Tablets and Small Desktops */
+  @media (max-width: 1100px) {
+    :root {
+      --card-w: 90px;
+      --card-h: 130px;
+      --font-sz: 70px;
+      --sep-sz: 50px;
+      --clock-gap: 15px;
+    }
+    .info-panel { font-size: 18px; padding: 15px 35px; }
+    .forecast-card { width: 90px; padding: 15px 20px; }
+    .forecast-icon { font-size: 32px; }
+    .forecast-temp { font-size: 26px; }
   }
-  @media (max-width: 900px) {
-    .clock-wrapper { transform: scale(0.7); }
-    .forecast { transform: scale(0.8); }
+
+  /* Mobile Devices */
+  @media (max-width: 768px) {
+    :root {
+      --card-w: 45px;
+      --card-h: 65px;
+      --font-sz: 35px;
+      --sep-sz: 28px;
+      --clock-gap: 8px;
+    }
+
+    body {
+      padding: 20px 0;
+    }
+
+    /* Move controls into standard flow, make them stack nicely */
+    .top-controls {
+      position: static;
+      opacity: 1;
+      transform: none;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 30px;
+      gap: 10px;
+      width: 100%;
+      max-width: 250px;
+    }
+    
+    .top-controls:hover {
+      transform: none;
+    }
+    
+    .top-controls button, .top-controls select {
+      width: 100%;
+      text-align: center;
+      font-size: 14px;
+      padding: 10px 15px;
+    }
+
+    .clock-wrapper { gap: 20px; }
+    
+    /* Stack info panel vertically */
+    .info-panel {
+      flex-direction: column;
+      gap: 5px;
+      font-size: 14px;
+      padding: 12px 25px;
+      border-radius: 20px;
+      text-align: center;
+    }
+
+    .info-divider { display: none; }
+
+    /* HIDE FORECAST ON MOBILE */
+    .forecast {
+      display: none;
+    }
   }
+
+  /* Extra Small Devices (Very narrow phones) */
+  @media (max-width: 400px) {
+    :root {
+      --card-w: 36px;
+      --card-h: 52px;
+      --font-sz: 28px;
+      --sep-sz: 22px;
+      --clock-gap: 5px;
+    }
+  }
+  .forecast-icon {
+  font-size: 40px;
+  margin-bottom: 12px;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
 </style>
 </head>
 
 <body>
 
-<div class="top-controls">
-  <button onclick="toggleFormat()" id="formatBtn">24H Mode</button>
-  <select id="timezone" onchange="updateClock(); getWeather();">
-    <option value="Asia/Kolkata">Bengaluru (IST)</option>
-    <option value="America/New_York_Bradenton">Bradenton (EDT)</option>
-    <option value="America/New_York_FP">Fort Pierce (EDT)</option>
-    <option value="America/Los_Angeles">City of Industry (PDT)</option>
-    <option value="America/New_York">New York (EDT)</option>
-    <option value="Europe/London">London (GMT)</option>
-    <option value="Asia/Tokyo">Tokyo (JST)</option>
-  </select>
-</div>
-
 <div class="clock-wrapper">
   <div class="clock" id="clock"></div>
 
-  <div class="info-panel">
-    <div class="info-item" id="full-date"></div>
-    <div style="color: var(--card-border)">|</div>
-    <div class="info-item" id="weather">Loading weather...</div>
-  </div>
+	<div class="date-line" id="full-date"></div>
+
+	<div class="weather-line" id="weather">
+	  Loading weather...
+	</div>
 </div>
 
 <div class="forecast" id="forecast"></div>
@@ -292,105 +459,68 @@ function buildClock() {
     createDigit("h2") +
     '<div class="separator">:</div>' +
     createDigit("m1") +
-    createDigit("m2") +
-    '<div class="separator">:</div>' +
-    createDigit("s1") +
-    createDigit("s2") +
-    '<div id="ampm-display" style="font-size: 30px; font-weight: 600; color: var(--accent); margin-left: 10px; width: 50px;"></div>';
+    createDigit("m2") ;
 }
 
 function flipDigit(id, newVal) {
   const el = document.getElementById(id);
   const front = el.children[0];
-  const back = el.children[1];
 
+  // just update number, no animation
   if (front.textContent !== newVal) {
-    back.textContent = newVal;
-    el.classList.add("flip");
-
-    setTimeout(() => {
-      front.textContent = newVal;
-      el.classList.remove("flip");
-    }, 400); 
+    front.textContent = newVal;
+    el.children[1].textContent = newVal; // keep back same
   }
 }
 
 function updateClock() {
-  const selectedValue = document.getElementById("timezone").value;
-  
-  /** * Mapping custom dropdown values to standard IANA timezones.
-   * Bradenton and Fort Pierce both operate on Eastern Time.
-   * City of Industry operates on Pacific Time.
-   */
-  const tzMap = {
-    "America/New_York_Bradenton": "America/New_York",
-    "America/New_York_FP": "America/New_York",
-    "America/Los_Angeles": "America/Los_Angeles"
-  };
-  
-  const tz = tzMap[selectedValue] || selectedValue;
-
-  // Generate the current time based on the resolved timezone
+  const tz = "Asia/Kolkata";
   const now = new Date(new Date().toLocaleString("en-US", { timeZone: tz }));
 
   let hours = now.getHours();
-  let ampm = "";
-
-  // Handle 12-hour vs 24-hour toggle logic
-  if (!is24Hour) {
-    ampm = hours >= 12 ? "PM" : "AM";
-    hours = hours % 12 || 12;
-  }
-
   let minutes = now.getMinutes();
-  let seconds = now.getSeconds();
 
-  // Pad numbers with leading zeros for the flip cards
   hours = String(hours).padStart(2, '0');
   minutes = String(minutes).padStart(2, '0');
-  seconds = String(seconds).padStart(2, '0');
 
-  // Trigger the flip animation for each digit
   flipDigit("h1", hours[0]);
   flipDigit("h2", hours[1]);
   flipDigit("m1", minutes[0]);
   flipDigit("m2", minutes[1]);
-  flipDigit("s1", seconds[0]);
-  flipDigit("s2", seconds[1]);
 
-  // Update the AM/PM indicator visibility
-  document.getElementById("ampm-display").textContent = is24Hour ? "" : ampm;
-
-  // Arrays for date formatting
   const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   const months = [
     "January", "February", "March", "April", "May", "June",
     "July", "August", "September", "October", "November", "December"
   ];
-  
-  // Update the modern info panel with the current day and date
+
   document.getElementById("full-date").innerHTML = 
     `<span class="accent-text">${days[now.getDay()]}</span>, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
-}
 
-function toggleFormat() {
-  is24Hour = !is24Hour;
-  document.getElementById("formatBtn").textContent = is24Hour ? "24H Mode" : "12H Mode";
-  updateClock();
+  // ✅ Midnight refresh fix
+  const currentDate = now.toDateString();
+
+  if (window.lastRenderedDate !== currentDate) {
+    window.lastRenderedDate = currentDate;
+    getWeather(); // refresh forecast on new day
+  }
+  
+  checkWallpaperUpdate(now);
 }
 
 /* WEATHER SYSTEM */
 function getWeatherIcon(code) {
   if (code === 0) return "☀️";
-  if (code === 1 || code === 2) return "🌤️";
+  if (code <= 2) return "🌤️";
   if (code === 3) return "☁️";
-  if (code >= 45 && code <= 48) return "🌫️";
-  if (code >= 51 && code <= 55) return "🌦️";
-  if (code >= 61 && code <= 67) return "🌧️";
-  if (code >= 71 && code <= 77) return "❄️";
-  if (code >= 80 && code <= 82) return "🌧️";
+  if (code === 45 || code === 48) return "🌫️";
+  if (code <= 55) return "🌦️";
+  if (code <= 67) return "🌧️";
+  if (code <= 77) return "❄️";
+  if (code <= 82) return "🌧️";
+  if (code <= 86) return "❄️";
   if (code >= 95) return "⛈️";
-  return "🌍";
+  return "☁️";
 }
 
 function getWeatherDescription(code) {
@@ -409,70 +539,243 @@ function getWeatherDescription(code) {
 }
 
 async function getWeather() {
-  const tz = document.getElementById("timezone").value;
-
-  const coords = {
-    "Asia/Kolkata": { lat: 12.97, lon: 77.59, name: "Bengaluru", tz: "Asia/Kolkata" },
-    "America/New_York_Bradenton": { lat: 27.49, lon: -82.57, name: "Bradenton", tz: "America/New_York" },
-    "America/New_York_FP": { lat: 27.44, lon: -80.32, name: "Fort Pierce", tz: "America/New_York" },
-    "America/Los_Angeles": { lat: 34.00, lon: -117.93, name: "City of Industry", tz: "America/Los_Angeles" },
-    "America/New_York": { lat: 40.71, lon: -74.00, name: "New York", tz: "America/New_York" },
-    "Europe/London": { lat: 51.50, lon: -0.12, name: "London", tz: "Europe/London" },
-    "Asia/Tokyo": { lat: 35.67, lon: 139.65, name: "Tokyo", tz: "Asia/Tokyo" }
-  };
-
-  const { lat, lon, name } = coords[tz];
+  const { lat, lon, name } = await getUserLocation();
 
   try {
-    // Added daily=weathercode to the API call
     const res = await fetch(
-      `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&daily=weathercode,temperature_2m_max,temperature_2m_min&timezone=auto`
+      `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&hourly=relativehumidity_2m&daily=weathercode,temperature_2m_max,temperature_2m_min&timezone=auto`
     );
 
     const data = await res.json();
-    const temp = Math.round(data.current_weather.temperature);
-    const code = data.current_weather.weathercode;
-    const currentIcon = getWeatherIcon(code);
 
-    document.getElementById("weather").innerHTML =
-      `<span>${name}</span> <span class="accent-text">${temp}°C</span> <span style="font-size: 20px; color: var(--text-muted);">${getWeatherDescription(code)} ${currentIcon}</span>`;
+    const finalData = { ...data, locationName: name };
 
-    /* 5 DAY FORECAST */
-    const forecastContainer = document.getElementById("forecast");
-    forecastContainer.innerHTML = "";
-
-    const days = data.daily.time;
-    const maxTemps = data.daily.temperature_2m_max;
-    const minTemps = data.daily.temperature_2m_min;
-    const weatherCodes = data.daily.weathercode; // Extract daily weather codes
-
-    for (let i = 0; i < 5; i++) {
-      const date = new Date(days[i]);
-      const dayName = date.toLocaleDateString("en-US", { weekday: "short" });
-      const icon = getWeatherIcon(weatherCodes[i]); // Get icon for the specific day
-
-      const card = `
-        <div class="forecast-card">
-          <div class="forecast-day">${dayName}</div>
-          <div class="forecast-icon">${icon}</div>
-          <div class="forecast-temp">${Math.round(maxTemps[i])}°</div>
-          <div class="forecast-min">${Math.round(minTemps[i])}°</div>
-        </div>
-      `;
-
-      forecastContainer.innerHTML += card;
-    }
+    renderWeather(finalData);
 
   } catch (e) {
-    document.getElementById("weather").textContent = "⚠️ Weather unavailable";
+    console.log("Weather fetch failed");
   }
+}
+let wallpapers = [];
+let currentIndex = 0;
+
+async function loadBingWallpapers() {
+  try {
+    const res = await fetch("https://bing.biturl.top/?resolution=1920&format=json&index=0&n=8");
+    const data = await res.json();
+
+    // Handle both formats safely
+    if (data.images && data.images.length) {
+      wallpapers = data.images.map(img =>
+        img.url.startsWith("http")
+          ? img.url
+          : "https://bing.com" + img.url
+      );
+    } else if (data.url) {
+      wallpapers = [data.url];
+    }
+
+    if (!wallpapers.length) throw new Error("No wallpapers");
+
+    setWallpaper();
+	window.lastWallpaperDate = new Date().toDateString();
+
+  } catch (e) {
+    console.log("Wallpaper loading failed, using fallback");
+
+    // fallback image (IMPORTANT)
+    document.body.style.backgroundImage =
+      "url('https://www.bing.com/th?id=OHR.LakeBledSunrise_EN-US1920x1080.jpg')";
+  }
+}
+function renderWeather(data) {
+  const temp = Math.round(data.current_weather.temperature);
+  const code = data.current_weather.weathercode;
+  const icon = getWeatherIcon(code);
+
+  applyWeatherEffects(code);
+
+  const humidity = data.hourly?.relativehumidity_2m?.[0] ?? "--";
+
+  document.getElementById("weather").innerHTML = `
+    📍 ${data.locationName} &nbsp; | &nbsp;
+    <span class="accent-text">${temp}°C</span> ${icon}
+    <span style="color: var(--text-muted)">
+      ${getWeatherDescription(code)} | 💧 ${humidity}%
+    </span>
+  `;
+
+  const forecastContainer = document.getElementById("forecast");
+  forecastContainer.innerHTML = "";
+
+  // ✅ API safety check
+  if (!data.daily || !data.daily.time) return;
+
+  // ✅ Fix timezone mismatch
+  const today = new Date(
+    new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" })
+  );
+
+  const tomorrow = new Date(today);
+  tomorrow.setDate(today.getDate() + 1);
+
+  // ✅ Forecast length safety
+  const daysToShow = Math.min(5, data.daily.time.length);
+
+  for (let i = 0; i < daysToShow; i++) {
+    const date = new Date(data.daily.time[i] + "T00:00:00");
+
+    let dayLabel = date.toLocaleDateString("en-US", { weekday: "short" });
+
+    if (date.toDateString() === today.toDateString()) {
+      dayLabel = "Today";
+    } else if (date.toDateString() === tomorrow.toDateString()) {
+      dayLabel = "Tomorrow";
+    }
+
+    const fullDate = date.toLocaleDateString("en-US", {
+      day: "numeric",
+      month: "short"
+    });
+
+    forecastContainer.innerHTML += `
+      <div class="forecast-card ${dayLabel === "Today" ? "active-day" : ""}">
+        <div class="forecast-day">${dayLabel}</div>
+        <div class="forecast-date">${fullDate}</div>
+        <div class="forecast-icon">${getWeatherIcon(data.daily.weathercode[i])}</div>
+        <div class="forecast-temp">${Math.round(data.daily.temperature_2m_max[i])}°</div>
+        <div class="forecast-min">${Math.round(data.daily.temperature_2m_min[i])}°</div>
+      </div>
+    `;
+  }
+}
+function applyWeatherEffects(code) {
+  const existing = document.getElementById("weather-effects");
+  if (existing) existing.remove();
+
+  const effect = document.createElement("div");
+  effect.id = "weather-effects";
+  effect.style.position = "fixed";
+  effect.style.inset = "0";
+  effect.style.pointerEvents = "none";
+  effect.style.zIndex = "0";
+
+  if (code >= 61 && code <= 67) {
+    // 🌧️ Rain
+    effect.innerHTML = `<div class="rain"></div>`;
+  } else if (code >= 71 && code <= 77) {
+    // ❄️ Snow
+    effect.innerHTML = `<div class="snow"></div>`;
+  }
+
+  document.body.appendChild(effect);
+}
+function setWallpaper() {
+  if (!wallpapers.length) return;
+
+  const img = new Image();
+  img.src = wallpapers[currentIndex];
+
+  img.onload = () => {
+    document.body.style.backgroundImage = `url(${img.src})`;
+    document.body.style.backgroundSize = "cover";
+    document.body.style.backgroundPosition = "center";
+  };
+}
+function checkWallpaperUpdate(now) {
+  const today = now.toDateString();
+
+  if (!window.lastWallpaperDate) {
+    window.lastWallpaperDate = today;
+    return;
+  }
+
+  if (window.lastWallpaperDate !== today) {
+    window.lastWallpaperDate = today;
+
+    currentIndex = (currentIndex + 1) % wallpapers.length;
+    setWallpaper();
+  }
+}
+async function getUserLocation() {
+  // ⚡ 1. Check cache first
+  const cachedLocation = localStorage.getItem("userLocation");
+  if (cachedLocation) {
+    return JSON.parse(cachedLocation);
+  }
+
+  return new Promise((resolve) => {
+    if (!navigator.geolocation) {
+      const fallback = { lat: 12.97, lon: 77.59, name: "Bengaluru" };
+      resolve(fallback);
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+
+        try {
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`
+          );
+          const data = await res.json();
+
+          const area =
+            data.address.suburb ||
+            data.address.neighbourhood ||
+            data.address.village ||
+            data.address.town ||
+            "";
+
+          const city =
+            data.address.city ||
+            data.address.county ||
+            data.address.state ||
+            "Your Location";
+
+          let locationName = area
+            ? `${area}, ${city}`
+            : city;
+
+          // ✅ FIX: prevent long UI text
+          if (locationName.length > 25) {
+            locationName = area;
+          }
+
+          const finalLocation = { lat, lon, name: locationName };
+
+          // 💾 Cache it
+          localStorage.setItem("userLocation", JSON.stringify(finalLocation));
+
+          resolve(finalLocation);
+
+        } catch {
+          const fallback = { lat, lon, name: "Your Location" };
+          resolve(fallback);
+        }
+      },
+      () => {
+        const fallback = { lat: 12.97, lon: 77.59, name: "Bengaluru" };
+        resolve(fallback);
+      }
+    );
+  });
 }
 
 /* INITIALIZATION */
 buildClock();
 updateClock();
 getWeather();
+loadBingWallpapers(); 
 setInterval(updateClock, 1000);
+setInterval(getWeather, 30 * 60 * 1000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    updateClock();
+    getWeather();
+  }
+});
 </script>
 
 </body>
