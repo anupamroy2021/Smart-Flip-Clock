@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Flip Clock</title>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+
+  :root {
+    --bg-color: #0f172a;
+    --card-bg: #1e293b;
+    --card-border: #334155;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+  }
+
+  body {
+    margin: 0;
+    background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+    color: var(--text-main);
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  /* TOP RIGHT CONTROLS */
+  .top-controls {
+    position: fixed;
+    top: 30px;
+    right: 30px;
+    display: flex;
+    gap: 15px;
+    opacity: 0.2;
+    transform: translateY(-10px);
+    transition: all 0.4s ease;
+    z-index: 10;
+  }
+
+  .top-controls:hover {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .top-controls button,
+  .top-controls select {
+    padding: 12px 20px;
+    border: 1px solid var(--card-border);
+    background: rgba(30, 41, 59, 0.8);
+    backdrop-filter: blur(10px);
+    color: var(--text-main);
+    border-radius: 50px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    transition: all 0.2s;
+    outline: none;
+  }
+
+  .top-controls button:hover,
+  .top-controls select:hover {
+    background: var(--card-border);
+  }
+
+  /* CLOCK CONTAINER */
+  .clock-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+    transform: scale(1.2);
+  }
+
+  .clock {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+
+  /* FLIP CARDS */
+  .flip-card {
+    width: 140px;
+    height: 200px;
+    perspective: 2000px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    border-radius: 20px;
+  }
+
+  .card-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .flip {
+    transform: rotateX(-180deg);
+  }
+
+  .card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 110px;
+    font-weight: 800;
+    color: var(--text-main);
+    backface-visibility: hidden;
+    box-shadow: inset 0 2px 10px rgba(255, 255, 255, 0.05);
+  }
+
+  .card-face::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 5;
+  }
+
+  .back {
+    transform: rotateX(180deg);
+  }
+
+  .separator {
+    font-size: 80px;
+    font-weight: 300;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    padding-bottom: 20px;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* INFO PANEL */
+  .info-panel {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    background: rgba(30, 41, 59, 0.4);
+    border: 1px solid var(--card-border);
+    padding: 20px 50px;
+    border-radius: 50px;
+    backdrop-filter: blur(12px);
+    font-size: 24px;
+    font-weight: 400;
+    letter-spacing: 1px;
+  }
+
+  .info-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .accent-text {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* FORECAST WIDGETS */
+  .forecast {
+    margin-top: 60px;
+    display: flex;
+    gap: 20px;
+  }
+
+  .forecast-card {
+    background: rgba(30, 41, 59, 0.4);
+    border: 1px solid var(--card-border);
+    backdrop-filter: blur(12px);
+    padding: 25px 30px;
+    border-radius: 24px;
+    width: 110px;
+    text-align: center;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s;
+    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .forecast-card:hover {
+    transform: translateY(-10px) scale(1.05);
+    background: rgba(30, 41, 59, 0.8);
+    border-color: var(--accent);
+  }
+
+  .forecast-day {
+    font-size: 18px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 600;
+  }
+
+  .forecast-icon {
+    font-size: 40px;
+    margin-bottom: 12px;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+  }
+
+  .forecast-temp {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: 5px;
+  }
+
+  .forecast-min {
+    font-size: 18px;
+    color: var(--text-muted);
+  }
+
+  /* Responsive Scaling */
+  @media (max-width: 1400px) {
+    .clock-wrapper { transform: scale(1); }
+  }
+  @media (max-width: 900px) {
+    .clock-wrapper { transform: scale(0.7); }
+    .forecast { transform: scale(0.8); }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="top-controls">
+  <button onclick="toggleFormat()" id="formatBtn">24H Mode</button>
+  <select id="timezone" onchange="updateClock(); getWeather();">
+    <option value="Asia/Kolkata">Bengaluru (IST)</option>
+    <option value="America/New_York_Bradenton">Bradenton (EDT)</option>
+    <option value="America/New_York_FP">Fort Pierce (EDT)</option>
+    <option value="America/Los_Angeles">City of Industry (PDT)</option>
+    <option value="America/New_York">New York (EDT)</option>
+    <option value="Europe/London">London (GMT)</option>
+    <option value="Asia/Tokyo">Tokyo (JST)</option>
+  </select>
+</div>
+
+<div class="clock-wrapper">
+  <div class="clock" id="clock"></div>
+
+  <div class="info-panel">
+    <div class="info-item" id="full-date"></div>
+    <div style="color: var(--card-border)">|</div>
+    <div class="info-item" id="weather">Loading weather...</div>
+  </div>
+</div>
+
+<div class="forecast" id="forecast"></div>
+
+<script>
+let is24Hour = true;
+
+/* CLOCK SYSTEM */
+function createDigit(id) {
+  return `
+    <div class="flip-card">
+      <div class="card-inner" id="${id}">
+        <div class="card-face front">0</div>
+        <div class="card-face back">0</div>
+      </div>
+    </div>
+  `;
+}
+
+function buildClock() {
+  document.getElementById("clock").innerHTML =
+    createDigit("h1") +
+    createDigit("h2") +
+    '<div class="separator">:</div>' +
+    createDigit("m1") +
+    createDigit("m2") +
+    '<div class="separator">:</div>' +
+    createDigit("s1") +
+    createDigit("s2") +
+    '<div id="ampm-display" style="font-size: 30px; font-weight: 600; color: var(--accent); margin-left: 10px; width: 50px;"></div>';
+}
+
+function flipDigit(id, newVal) {
+  const el = document.getElementById(id);
+  const front = el.children[0];
+  const back = el.children[1];
+
+  if (front.textContent !== newVal) {
+    back.textContent = newVal;
+    el.classList.add("flip");
+
+    setTimeout(() => {
+      front.textContent = newVal;
+      el.classList.remove("flip");
+    }, 400); 
+  }
+}
+
+function updateClock() {
+  const selectedValue = document.getElementById("timezone").value;
+  
+  /** * Mapping custom dropdown values to standard IANA timezones.
+   * Bradenton and Fort Pierce both operate on Eastern Time.
+   * City of Industry operates on Pacific Time.
+   */
+  const tzMap = {
+    "America/New_York_Bradenton": "America/New_York",
+    "America/New_York_FP": "America/New_York",
+    "America/Los_Angeles": "America/Los_Angeles"
+  };
+  
+  const tz = tzMap[selectedValue] || selectedValue;
+
+  // Generate the current time based on the resolved timezone
+  const now = new Date(new Date().toLocaleString("en-US", { timeZone: tz }));
+
+  let hours = now.getHours();
+  let ampm = "";
+
+  // Handle 12-hour vs 24-hour toggle logic
+  if (!is24Hour) {
+    ampm = hours >= 12 ? "PM" : "AM";
+    hours = hours % 12 || 12;
+  }
+
+  let minutes = now.getMinutes();
+  let seconds = now.getSeconds();
+
+  // Pad numbers with leading zeros for the flip cards
+  hours = String(hours).padStart(2, '0');
+  minutes = String(minutes).padStart(2, '0');
+  seconds = String(seconds).padStart(2, '0');
+
+  // Trigger the flip animation for each digit
+  flipDigit("h1", hours[0]);
+  flipDigit("h2", hours[1]);
+  flipDigit("m1", minutes[0]);
+  flipDigit("m2", minutes[1]);
+  flipDigit("s1", seconds[0]);
+  flipDigit("s2", seconds[1]);
+
+  // Update the AM/PM indicator visibility
+  document.getElementById("ampm-display").textContent = is24Hour ? "" : ampm;
+
+  // Arrays for date formatting
+  const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const months = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ];
+  
+  // Update the modern info panel with the current day and date
+  document.getElementById("full-date").innerHTML = 
+    `<span class="accent-text">${days[now.getDay()]}</span>, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+}
+
+function toggleFormat() {
+  is24Hour = !is24Hour;
+  document.getElementById("formatBtn").textContent = is24Hour ? "24H Mode" : "12H Mode";
+  updateClock();
+}
+
+/* WEATHER SYSTEM */
+function getWeatherIcon(code) {
+  if (code === 0) return "☀️";
+  if (code === 1 || code === 2) return "🌤️";
+  if (code === 3) return "☁️";
+  if (code >= 45 && code <= 48) return "🌫️";
+  if (code >= 51 && code <= 55) return "🌦️";
+  if (code >= 61 && code <= 67) return "🌧️";
+  if (code >= 71 && code <= 77) return "❄️";
+  if (code >= 80 && code <= 82) return "🌧️";
+  if (code >= 95) return "⛈️";
+  return "🌍";
+}
+
+function getWeatherDescription(code) {
+  const map = {
+    0: "Clear Sky",
+    1: "Mostly Clear",
+    2: "Partly Cloudy",
+    3: "Overcast",
+    45: "Foggy",
+    51: "Drizzle",
+    61: "Rain Showers",
+    71: "Snowfall",
+    95: "Thunderstorm"
+  };
+  return map[code] || "Conditions";
+}
+
+async function getWeather() {
+  const tz = document.getElementById("timezone").value;
+
+  const coords = {
+    "Asia/Kolkata": { lat: 12.97, lon: 77.59, name: "Bengaluru", tz: "Asia/Kolkata" },
+    "America/New_York_Bradenton": { lat: 27.49, lon: -82.57, name: "Bradenton", tz: "America/New_York" },
+    "America/New_York_FP": { lat: 27.44, lon: -80.32, name: "Fort Pierce", tz: "America/New_York" },
+    "America/Los_Angeles": { lat: 34.00, lon: -117.93, name: "City of Industry", tz: "America/Los_Angeles" },
+    "America/New_York": { lat: 40.71, lon: -74.00, name: "New York", tz: "America/New_York" },
+    "Europe/London": { lat: 51.50, lon: -0.12, name: "London", tz: "Europe/London" },
+    "Asia/Tokyo": { lat: 35.67, lon: 139.65, name: "Tokyo", tz: "Asia/Tokyo" }
+  };
+
+  const { lat, lon, name } = coords[tz];
+
+  try {
+    // Added daily=weathercode to the API call
+    const res = await fetch(
+      `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&daily=weathercode,temperature_2m_max,temperature_2m_min&timezone=auto`
+    );
+
+    const data = await res.json();
+    const temp = Math.round(data.current_weather.temperature);
+    const code = data.current_weather.weathercode;
+    const currentIcon = getWeatherIcon(code);
+
+    document.getElementById("weather").innerHTML =
+      `<span>${name}</span> <span class="accent-text">${temp}°C</span> <span style="font-size: 20px; color: var(--text-muted);">${getWeatherDescription(code)} ${currentIcon}</span>`;
+
+    /* 5 DAY FORECAST */
+    const forecastContainer = document.getElementById("forecast");
+    forecastContainer.innerHTML = "";
+
+    const days = data.daily.time;
+    const maxTemps = data.daily.temperature_2m_max;
+    const minTemps = data.daily.temperature_2m_min;
+    const weatherCodes = data.daily.weathercode; // Extract daily weather codes
+
+    for (let i = 0; i < 5; i++) {
+      const date = new Date(days[i]);
+      const dayName = date.toLocaleDateString("en-US", { weekday: "short" });
+      const icon = getWeatherIcon(weatherCodes[i]); // Get icon for the specific day
+
+      const card = `
+        <div class="forecast-card">
+          <div class="forecast-day">${dayName}</div>
+          <div class="forecast-icon">${icon}</div>
+          <div class="forecast-temp">${Math.round(maxTemps[i])}°</div>
+          <div class="forecast-min">${Math.round(minTemps[i])}°</div>
+        </div>
+      `;
+
+      forecastContainer.innerHTML += card;
+    }
+
+  } catch (e) {
+    document.getElementById("weather").textContent = "⚠️ Weather unavailable";
+  }
+}
+
+/* INITIALIZATION */
+buildClock();
+updateClock();
+getWeather();
+setInterval(updateClock, 1000);
+</script>
+
+</body>
+</html>
